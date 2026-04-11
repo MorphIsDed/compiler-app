@@ -1,10 +1,11 @@
-import { invoke } from "@tauri-apps/api/tauri";
+import { invoke } from "@tauri-apps/api/core";
 
 export type LanguageId = "python" | "cpp" | "java";
 
 export type CompilerStatus = {
   language: LanguageId;
   installed: boolean;
+  installPending: boolean;
   availableInSystem: boolean;
   path?: string;
   version?: string;

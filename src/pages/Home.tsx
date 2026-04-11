@@ -38,6 +38,7 @@ export default function Home() {
       setStatus({
         language,
         installed: false,
+        installPending: false,
         availableInSystem: false,
       });
       setOutput(typeof error === "string" ? error : "Failed to retrieve compiler status.");
@@ -113,6 +114,8 @@ export default function Home() {
           <div style={{ color: "#cbd5e1", fontSize: "0.9rem" }}>
             {status?.installed
               ? `Compiler available ${status.version ? `(${status.version})` : ""}`
+              : status?.installPending
+              ? "Compiler setup prepared. Install the toolchain on your system to enable execution."
               : "Compiler not installed locally"}
           </div>
         </div>
