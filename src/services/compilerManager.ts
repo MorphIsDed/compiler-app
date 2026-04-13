@@ -5,8 +5,10 @@ export type LanguageId = "python" | "cpp" | "java";
 export type CompilerStatus = {
   language: LanguageId;
   installed: boolean;
-  installPending: boolean;
+  managedInstalled: boolean;
   availableInSystem: boolean;
+  installSupported: boolean;
+  activeSource: "managed" | "system" | "unavailable";
   path?: string;
   version?: string;
 };
@@ -37,8 +39,12 @@ export async function getCompilerStatus(language: LanguageId): Promise<CompilerS
   return (await invoke("get_compiler_status", { language })) as CompilerStatus;
 }
 
-export async function installCompiler(language: LanguageId): Promise<string> {
-  return (await invoke("install_compiler", { language })) as string;
+export async function installCompiler(language: LanguageId, reinstall = false): Promise<string> {
+  return (await invoke("install_compiler", { language, reinstall })) as string;
+}
+
+export async function removeCompiler(language: LanguageId): Promise<string> {
+  return (await invoke("remove_compiler", { language })) as string;
 }
 
 export async function runCode(language: LanguageId, code: string): Promise<string> {

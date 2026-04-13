@@ -1,4 +1,6 @@
-import Editor from "@monaco-editor/react";
+import { Suspense, lazy, memo } from "react";
+
+const MonacoEditor = lazy(() => import("@monaco-editor/react"));
 
 type Props = {
   language: string;
@@ -6,14 +8,24 @@ type Props = {
   setCode: (value: string) => void;
 };
 
-export default function CodeEditor({ language, code, setCode }: Props) {
+function CodeEditor({ language, code, setCode }: Props) {
   return (
-    <Editor
-      height="100%"
-      language={language}
-      value={code}
-      theme="vs-dark"
-      onChange={(value) => setCode(value || "")}
-    />
+    <Suspense
+      fallback={
+        <div style={{ display: "grid", placeItems: "center", height: "100%", background: "#020617", color: "#94a3b8" }}>
+          Loading editor...
+        </div>
+      }
+    >
+      <MonacoEditor
+        height="100%"
+        language={language}
+        value={code}
+        theme="vs-dark"
+        onChange={(value) => setCode(value || "")}
+      />
+    </Suspense>
   );
 }
+
+export default memo(CodeEditor);

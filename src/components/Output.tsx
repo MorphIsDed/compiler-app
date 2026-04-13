@@ -1,8 +1,10 @@
+import { memo } from "react";
+
 type Props = {
   output: string;
 };
 
-export default function Output({ output }: Props) {
+function Output({ output }: Props) {
   return (
     <div
       style={{
@@ -11,9 +13,12 @@ export default function Output({ output }: Props) {
         color: "lime",
         padding: "10px",
         overflow: "auto",
+        whiteSpace: "pre-wrap",
       }}
     >
       {output}
     </div>
   );
 }
+
+export default memo(Output);
