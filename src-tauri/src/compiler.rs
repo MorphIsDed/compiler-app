@@ -21,8 +21,12 @@ pub fn get_compiler_status(language: String) -> Result<CompilerStatus, String> {
 }
 
 #[tauri::command]
-pub async fn install_compiler(language: String, reinstall: Option<bool>) -> Result<String, String> {
-    compiler_manager::install_compiler(&language, reinstall.unwrap_or(false)).await
+pub async fn install_compiler(
+    app_handle: tauri::AppHandle,
+    language: String,
+    reinstall: Option<bool>,
+) -> Result<String, String> {
+    compiler_manager::install_compiler(&app_handle, &language, reinstall.unwrap_or(false)).await
 }
 
 #[tauri::command]

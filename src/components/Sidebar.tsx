@@ -1,11 +1,13 @@
-import type { CompilerStatus, LanguageId } from "../services/compilerManager";
+import type { CompilerStatus, InstallProgress, LanguageId } from "../services/compilerManager";
 
 type Props = {
   language: LanguageId;
   setLanguage: (lang: LanguageId) => void;
   status?: CompilerStatus | null;
+  progress?: InstallProgress | null;
   installing?: boolean;
   removing?: boolean;
+  disableLanguageSelect?: boolean;
   onInstall: () => void;
   onReinstall: () => void;
   onRemove: () => void;
@@ -39,8 +41,10 @@ export default function Sidebar({
   language,
   setLanguage,
   status,
+  progress,
   installing,
   removing,
+  disableLanguageSelect,
   onInstall,
   onReinstall,
   onRemove,
@@ -48,6 +52,7 @@ export default function Sidebar({
   const canInstall = Boolean(status?.installSupported) && !status?.managedInstalled;
   const canReinstall = Boolean(status?.installSupported) && Boolean(status?.managedInstalled);
   const canRemove = Boolean(status?.managedInstalled);
+  const activeProgress = progress?.language === language ? progress : null;
 
   return (
     <div style={{ width: "280px", padding: "18px", background: "#111827", display: "flex", flexDirection: "column", gap: "18px", borderRight: "1px solid #1f2937" }}>
@@ -56,6 +61,7 @@ export default function Sidebar({
         <select
           value={language}
           onChange={(e) => setLanguage(e.target.value as LanguageId)}
+          disabled={disableLanguageSelect}
           style={{ width: "100%", padding: "10px", borderRadius: "10px", border: "1px solid #374151", background: "#0f172a", color: "#f8fafc" }}
         >
           <option value="python">Python</option>
@@ -82,12 +88,37 @@ export default function Sidebar({
             ? "Install a managed compiler into the app storage"
             : "Managed installation is not available yet for this language"}
         </div>
-        {status?.path ? (
-          <div style={{ marginTop: "8px", color: "#94a3b8", fontSize: "0.76rem", wordBreak: "break-all" }}>
-            {status.path}
-          </div>
-        ) : null}
+        <div style={{ marginTop: "8px", color: "#94a3b8", fontSize: "0.76rem" }}>
+          {status?.activeSource === "managed"
+            ? "Managed runtime stored inside app data"
+            : status?.activeSource === "system"
+            ? "Using system compiler path"
+            : "No execution path available"}
+        </div>
       </div>
+
+      {activeProgress ? (
+        <div style={{ padding: "14px", borderRadius: "14px", background: "#0f172a", border: "1px solid #1e3a8a" }}>
+          <div style={{ color: "#bfdbfe", fontSize: "0.84rem", fontWeight: 600, marginBottom: "8px" }}>
+            {activeProgress.stage === "completed"
+              ? "Installation Complete"
+              : activeProgress.stage === "failed"
+              ? "Installation Failed"
+              : "Installation Progress"}
+          </div>
+          <div style={{ height: "8px", borderRadius: "999px", background: "#1e293b", overflow: "hidden", marginBottom: "10px" }}>
+            <div
+              style={{
+                width: `${Math.max(0, Math.min(activeProgress.progress, 100))}%`,
+                height: "100%",
+                background: activeProgress.stage === "failed" ? "#ef4444" : "#3b82f6",
+                transition: "width 160ms ease",
+              }}
+            />
+          </div>
+          <div style={{ color: "#cbd5e1", fontSize: "0.8rem" }}>{activeProgress.message}</div>
+        </div>
+      ) : null}
 
       <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
         <button

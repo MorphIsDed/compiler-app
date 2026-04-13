@@ -13,6 +13,14 @@ export type CompilerStatus = {
   version?: string;
 };
 
+export type InstallProgress = {
+  language: LanguageId;
+  stage: string;
+  progress: number;
+  message: string;
+  indeterminate: boolean;
+};
+
 export const supportedLanguages: Array<{
   id: LanguageId;
   label: string;

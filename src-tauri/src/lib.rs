@@ -1,6 +1,7 @@
 mod compiler;
 mod compiler_manager;
 mod execution_engine;
+mod path_resolver;
 
 use compiler::{get_compiler_status, install_compiler, remove_compiler, run_code};
 
